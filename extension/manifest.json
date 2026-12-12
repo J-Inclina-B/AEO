@@ -1,0 +1,24 @@
+{
+  "manifest_version": "0.3",
+  "name": "ai-search-audit",
+  "display_name": "AI Search Audit & Fix",
+  "version": "1.0.0",
+  "description": "Paste any website: see if ChatGPT, Claude and Perplexity can read it, and get ready-to-install fixes.",
+  "long_description": "Audits a website for AI-search readiness and SEO basics (AI crawler access in robots.txt, schema, llms.txt, sitemap, title, description, mobile, speed), builds a fix pack (corrected robots.txt, LocalBusiness schema, llms.txt, title and description options, platform steps for WordPress, Wix, Squarespace, Shopify, Webflow), saves a one-click WordPress plugin to Downloads, drafts outreach emails that are never sent, and re-audits to verify fixes.",
+  "author": { "name": "Sir" },
+  "server": {
+    "type": "node",
+    "entry_point": "server/stdio.js",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server/stdio.js"] }
+  },
+  "tools": [
+    { "name": "audit_website", "description": "Audit a website for AI search readiness and SEO basics" },
+    { "name": "build_fix_pack", "description": "Generate robots.txt, schema, llms.txt, copy options and platform steps" },
+    { "name": "draft_outreach_email", "description": "Draft an outreach email (never sent)" },
+    { "name": "verify_fixes", "description": "Re-audit to confirm fixes are live" },
+    { "name": "save_wordpress_plugin", "description": "Save the WordPress fix plugin to Downloads" }
+  ],
+  "keywords": ["seo", "aeo", "geo", "audit", "llms.txt", "schema"],
+  "license": "UNLICENSED",
+  "compatibility": { "platforms": ["win32", "darwin", "linux"], "runtimes": { "node": ">=22.2.0" } }
+}
