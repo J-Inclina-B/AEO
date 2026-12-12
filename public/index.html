@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Search Audit &amp; Fix</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%233b5bdb%22/%3E%3C/svg%3E">
+<style>
+:root{--ink:#101828;--muted:#667085;--line:#e4e7ec;--bg:#f9fafb;--brand:#3b5bdb;--ok:#067647;--bad:#b42318;--warn:#b54708}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:920px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 6px}
+.muted{color:var(--muted)}.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin:16px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 200px}
+input,textarea,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+textarea{font:13px/1.45 ui-monospace,Menlo,Consolas,monospace;min-height:120px}
+textarea.prose{font:15px/1.5 inherit;font-family:inherit;min-height:260px}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;flex:0 0 auto}
+button.ghost{background:#fff;color:var(--brand)}button:disabled{opacity:.5;cursor:default}
+.grade{font-size:40px;font-weight:700;width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f2f4f7;flex:0 0 68px}
+.issue{border-left:4px solid var(--muted);padding:6px 12px;margin:8px 0;background:#fcfcfd}
+.sev-critical{border-color:var(--bad)}.sev-high{border-color:#c4320a}.sev-medium{border-color:var(--warn)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:#f2f4f7;margin-left:6px}
+.tag.auto{background:#ecfdf3;color:var(--ok)}.tag.manual{background:#fef3f2;color:var(--bad)}
+.hidden{display:none}.err{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.opt{padding:8px 10px;border:1px solid var(--line);border-radius:8px;margin:6px 0;cursor:pointer;background:#fff}
+.opt:hover{border-color:var(--brand)}.chars{font-size:12px;color:var(--muted)}
+.notice{background:#eff4ff;border:1px solid #c7d7fe;border-radius:8px;padding:10px 12px;font-size:14px}
+label{font-size:13px;font-weight:600;color:#344054;display:block;margin:8px 0 4px}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tabs button{background:#fff;color:var(--ink);border-color:var(--line);font-weight:500}
+.tabs button.on{border-color:var(--brand);color:var(--brand)}
+</style>
+</head>
+<body>
+<main>
+  <h1>AI Search Audit &amp; Fix</h1>
+  <p class="muted">Paste a website. See if ChatGPT, Claude and Perplexity can read it, then get the exact fixes.</p>
+
+  <form id="go" class="card row" style="align-items:center">
+    <input id="url" placeholder="e.g. joesplumbing.co.uk" autocomplete="off" required>
+    <button id="goBtn">Audit</button>
+  </form>
+  <p id="status" class="muted"></p>
+
+  <section id="result" class="hidden">
+    <div class="card">
+      <div class="row" style="align-items:center;flex-wrap:nowrap">
+        <div class="grade" id="grade"></div>
+        <div><strong id="score"></strong><div class="muted" id="summary"></div></div>
+        <button class="ghost" id="dlReport" type="button">Download client report</button>
+      </div>
+      <div id="issues"></div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" data-tab="fix" class="on">Fix pack</button>
+      <button type="button" data-tab="email">Outreach email</button>
+      <button type="button" data-tab="wp">WordPress auto-fix</button>
+    </div>
+
+    <!-- FIX PACK -->
+    <section data-panel="fix">
+      <div class="card">
+        <h2>1. Check the business details</h2>
+        <p class="muted" style="margin-top:-6px">Filled in from the site where possible. Anything you change here goes into every file below.</p>
+        <div class="row">
+          <div><label>Business name</label><input data-o="name"></div>
+          <div><label>Main service</label><input data-o="service" placeholder="e.g. Plumbing"></div>
+          <div><label>Town or city</label><input data-o="city"></div>
+        </div>
+        <div class="row">
+          <div><label>Phone</label><input data-o="telephone"></div>
+          <div><label>Email</label><input data-o="email"></div>
+          <div><label>Street address</label><input data-o="address"></div>
+        </div>
+        <div class="row">
+          <div><label>Postcode / ZIP</label><input data-o="postalCode"></div>
+          <div><label>Country code</label><input data-o="country" placeholder="GB, US, IE…"></div>
+          <div><label>Opening hours (optional)</label><input data-o="openingHours" placeholder="Mo-Fr 08:00-18:00, Sa 09:00-13:00"></div>
+        </div>
+        <label style="font-weight:400"><input type="checkbox" id="allowTraining" style="width:auto"> Also allow AI <em>training</em> bots (default: only search bots are unblocked)</label>
+        <div class="row" style="margin-top:12px"><button type="button" id="buildPack">Build fix pack</button></div>
+        <p id="packStatus" class="muted"></p>
+      </div>
+      <div id="pack" class="hidden">
+        <div class="card"><h2>2. What gets fixed</h2><div id="plan"></div><div id="fill" class="notice hidden" style="margin-top:12px"></div></div>
+        <div class="card"><h2>3. Files to install <span class="tag" id="platform"></span></h2>
+          <div id="files"></div>
+        </div>
+        <div class="card"><h2>4. Title, description and main heading</h2><p class="muted" id="copyNote"></p><div id="copy"></div></div>
+        <div class="card"><h2>5. Where to put each fix</h2><ol id="steps"></ol></div>
+        <div class="card"><h2>6. Verify</h2><p class="muted">After installing, re-check the site. This confirms each fix is live.</p>
+          <button type="button" id="verify">Re-audit now</button><div id="verifyOut"></div></div>
+      </div>
+    </section>
+
+    <!-- EMAIL -->
+    <section data-panel="email" class="hidden">
+      <div class="card">
+        <h2>Outreach email</h2>
+        <p class="notice">Nothing is ever sent from here. Edit the draft, then copy it or open it in your own email app, where you press send yourself.</p>
+        <div class="row">
+          <div><label>Their name (optional)</label><input id="eContact"></div>
+          <div><label>Their email</label><input id="eTo" type="email"></div>
+        </div>
+        <div class="row">
+          <div><label>Your name</label><input id="eSender"></div>
+          <div><label>Your business + postal address (required by law)</label><input id="eBiz"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button type="button" id="draft">Draft email</button></div>
+        <div id="emailBox" class="hidden">
+          <label>Subject</label><input id="eSubject">
+          <label>Message</label><textarea id="eBody" class="prose"></textarea>
+          <div class="row" style="margin-top:10px">
+            <button type="button" class="ghost" id="copyEmail">Copy</button>
+            <button type="button" id="mailto">Open in my email app</button>
+          </div>
+        </div>
+        <p id="emailStatus" class="muted"></p>
+      </div>
+    </section>
+
+    <!-- WORDPRESS -->
+    <section data-panel="wp" class="hidden">
+      <div class="card">
+        <h2>WordPress: install once</h2>
+        <p class="muted">Build the fix pack first. Then download this plugin and upload it in <strong>Plugins → Add New → Upload Plugin</strong>, and activate. It adds the AI-bot rules, the business schema and /llms.txt. No passwords needed.</p>
+        <button type="button" id="dlPlugin">Download plugin (.zip)</button>
+        <p id="pluginStatus" class="muted"></p>
+      </div>
+      <div class="card">
+        <h2>WordPress: update automatically (optional)</h2>
+        <p class="muted">For sites that already have the plugin. Uses an <strong>application password</strong> (WordPress: Users → Profile → Application Passwords), never the main password. You see every change and approve it before anything is saved.</p>
+        <div class="row">
+          <div><label>Admin username</label><input id="wpUser" autocomplete="off"></div>
+          <div><label>Application password</label><input id="wpPass" type="password" autocomplete="off"></div>
+        </div>
+        <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="wpPreview">Preview changes</button></div>
+        <div id="wpDiff"></div>
+        <div id="wpApproveBox" class="hidden" style="margin-top:12px">
+          <label style="font-weight:400"><input type="checkbox" id="wpApprove" style="width:auto"> I approve these changes to the live site</label>
+          <button type="button" id="wpApply" disabled style="margin-top:8px">Apply and verify</button>
+        </div>
+        <div id="wpOut"></div>
+      </div>
+    </section>
+  </section>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let audit = null, pack = null;
+
+async function api(path, body, raw) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (raw && r.ok) return r;
+  const j = await r.json().catch(() => ({ error: 'Unexpected response' }));
+  if (!r.ok) throw new Error(j.error || 'Request failed');
+  return j;
+}
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function copyText(t, btn) { navigator.clipboard.writeText(t).then(() => { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => btn.textContent = o, 1200); }); }
+
+// tabs
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== b.dataset.tab));
+});
+
+// audit (also runs on paste)
+async function runAudit() {
+  const url = $('#url').value.trim(); if (!url) return;
+  $('#goBtn').disabled = true; $('#status').textContent = 'Checking the site…'; $('#result').classList.add('hidden');
+  pack = null; $('#pack').classList.add('hidden');
+  try {
+    audit = await api('/api/audit', { url });
+    if (!audit.reachable) { $('#status').innerHTML = `<span class="err">Couldn't load that site: ${esc(audit.error)}</span>`; return; }
+    $('#status').textContent = '';
+    $('#grade').textContent = audit.grade; $('#score').textContent = `${audit.score}/100 · ${audit.finalUrl}`;
+    $('#summary').textContent = audit.summary;
+    $('#issues').innerHTML = audit.issues.map((i) => `<div class="issue sev-${i.severity}"><strong>${esc(i.severity)}</strong> · ${esc(i.message)}</div>`).join('') || '<p class="ok">No issues found.</p>';
+    $('#result').classList.remove('hidden');
+    buildPack(true);
+  } catch (e) { $('#status').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  finally { $('#goBtn').disabled = false; }
+}
+$('#go').onsubmit = (e) => { e.preventDefault(); runAudit(); };
+$('#url').addEventListener('paste', () => setTimeout(runAudit, 50));
+$('#dlReport').onclick = () => download(`report-${new URL(audit.finalUrl).hostname}.html`, new Blob([audit.reportHtml], { type: 'text/html' }));
+
+// fix pack
+function overrides() { const o = {}; document.querySelectorAll('[data-o]').forEach((i) => { if (i.value.trim()) o[i.dataset.o] = i.value.trim(); }); return o; }
+async function buildPack(first) {
+  $('#buildPack').disabled = true; $('#packStatus').textContent = 'Building fixes (reads a few pages of the site)…';
+  try {
+    pack = await api('/api/fixpack', { url: audit.finalUrl, overrides: first ? {} : overrides(), allowTraining: $('#allowTraining').checked });
+    if (pack.error) throw new Error(pack.error);
+    if (first) {
+      const f = pack.facts;
+      const addr = f.address?.streetAddress && !/^\[/.test(f.address.streetAddress) ? f.address.streetAddress : (f.address?.rawText || '');
+      const hours = typeof f.openingHours === 'string' ? f.openingHours : '';
+      for (const [k, v] of Object.entries({ name: f.name, service: f.service, city: f.city, telephone: f.telephone, email: f.email, address: addr, postalCode: f.address?.postalCode, country: f.address?.addressCountry, openingHours: hours })) {
+        const el = document.querySelector(`[data-o="${k}"]`); el.value = v || ''; el.title = f.sources?.[k] ? `From: ${f.sources[k]}` : '';
+        el.style.borderColor = v || k === 'openingHours' ? '' : '#fda29b';
+      }
+    }
+    renderPack(); $('#packStatus').textContent = first ? 'Check the details above. Red boxes need filling in, then press "Build fix pack" again.' : 'Updated.';
+  } catch (e) { $('#packStatus').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  finally { $('#buildPack').disabled = false; }
+}
+$('#buildPack').onclick = () => buildPack(false);
+document.querySelectorAll('[data-o]').forEach((el) => el.addEventListener('input', () => { el.style.borderColor = ''; }));
+
+function fileBlock(name, text, note) {
+  const id = 'f' + Math.random().toString(36).slice(2);
+  setTimeout(() => {
+    document.getElementById(id + 'c').onclick = (e) => copyText(document.getElementById(id).value, e.target);
+    document.getElementById(id + 'd').onclick = () => download(name.replace('schema.html', 'schema-snippet.html'), new Blob([document.getElementById(id).value], { type: 'text/plain' }));
+  });
+  return `<h3>${esc(name)}</h3>${note ? `<p class="muted" style="margin:0 0 6px">${esc(note)}</p>` : ''}<textarea id="${id}">${esc(text)}</textarea>
+  <div class="row" style="margin-top:6px"><button type="button" class="ghost" id="${id}c">Copy</button><button type="button" class="ghost" id="${id}d">Download</button></div>`;
+}
+function renderPack() {
+  $('#pack').classList.remove('hidden');
+  $('#plan').innerHTML = pack.plan.map((p) => `<div class="issue sev-${p.severity}">${esc(p.problem)} <span class="tag ${p.automated ? 'auto' : 'manual'}">${p.automated ? 'fixed by this pack' : 'manual'}</span><div class="muted" style="font-size:13px">${esc(p.fix)}</div></div>`).join('') || '<p class="ok">Nothing to fix.</p>';
+  const fill = pack.toFillIn;
+  $('#fill').classList.toggle('hidden', !fill.length);
+  $('#fill').innerHTML = fill.length ? `<strong>Fill these in before installing:</strong> ${fill.map(esc).join(', ')}. Use the boxes in step 1, or edit the files below directly.` : '';
+  $('#platform').textContent = pack.platform;
+  const f = pack.files; let h = '';
+  if (f['robots.txt']) h += fileBlock('robots.txt', f['robots.txt'], pack.robotsChanges.join('. ') + '.');
+  if (f['schema.html']) h += fileBlock('schema.html', f['schema.html'], 'Business "ID card" for Google and AI assistants. Goes in the homepage <head>.');
+  if (f['llms.txt']) h += fileBlock('llms.txt', f['llms.txt'], 'Summary file for AI assistants, served at /llms.txt.');
+  $('#files').innerHTML = h || '<p class="ok">No files needed.</p>';
+  const c = pack.copy;
+  $('#copyNote').textContent = c.note;
+  const opts = (label, list) => `<h3>${label}</h3>` + list.map((o) => `<div class="opt" title="Click to copy">${esc(o.text || o)} ${o.chars ? `<span class="chars">${o.chars} chars${o.ok ? '' : ' · adjust length'}</span>` : ''}</div>`).join('');
+  $('#copy').innerHTML = opts('Title (pick one)', c.titles) + opts('Meta description (pick one)', c.descriptions) + opts('Main heading (H1)', c.h1s);
+  $('#copy').querySelectorAll('.opt').forEach((el) => el.onclick = () => copyText(el.firstChild.textContent.trim(), el));
+  $('#steps').innerHTML = pack.steps.map((s) => `<li><strong>${esc(s.item)}:</strong> ${esc(s.how)}</li>`).join('');
+}
+$('#verify').onclick = async () => {
+  $('#verify').disabled = true; $('#verifyOut').textContent = 'Re-checking…';
+  try {
+    const v = await api('/api/verify', { url: audit.finalUrl, expected: pack?.expectedAfterFix || [] });
+    $('#verifyOut').innerHTML = `<p><strong>Now ${esc(v.grade)} (${v.score}/100)</strong> · was ${esc(audit.grade)} (${audit.score})</p>
+      ${v.fixed.length ? `<p class="ok">Fixed: ${v.fixed.map(esc).join(', ')}</p>` : ''}
+      ${v.stillFailing.length ? `<p class="err">Still failing: ${v.stillFailing.map(esc).join(', ')}. Check the step for each, and clear any site cache.</p>` : ''}`;
+  } catch (e) { $('#verifyOut').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  finally { $('#verify').disabled = false; }
+};
+
+// email
+$('#draft').onclick = async () => {
+  $('#emailStatus').textContent = 'Drafting…';
+  try {
+    const d = await api('/api/email', { url: audit.finalUrl, businessName: $('[data-o="name"]').value, contactName: $('#eContact').value, senderName: $('#eSender').value || '[Your name]', senderBusiness: $('#eBiz').value || '[Your business, postal address]', city: $('[data-o="city"]').value });
+    if (!d.body) { $('#emailStatus').textContent = d.note; return; }
+    $('#eSubject').value = d.subject; $('#eBody').value = d.body; $('#emailBox').classList.remove('hidden');
+    $('#emailStatus').textContent = 'Draft ready. Edit anything, then copy or open in your email app. Nothing has been sent.';
+  } catch (e) { $('#emailStatus').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$('#copyEmail').onclick = (e) => copyText(`Subject: ${$('#eSubject').value}\n\n${$('#eBody').value}`, e.target);
+$('#mailto').onclick = () => {
+  if (/\[Your/.test($('#eBody').value)) { $('#emailStatus').innerHTML = '<span class="err">Replace the [Your …] placeholders first.</span>'; return; }
+  location.href = `mailto:${encodeURIComponent($('#eTo').value)}?subject=${encodeURIComponent($('#eSubject').value)}&body=${encodeURIComponent($('#eBody').value)}`;
+};
+
+// wordpress
+function wpConfig() { return pack ? { ...pack.wordpressPluginConfig } : null; }
+$('#dlPlugin').onclick = async () => {
+  if (!pack) { $('#pluginStatus').textContent = 'Build the fix pack first.'; return; }
+  try { const r = await api('/api/wp/plugin', { config: wpConfig() }, true); download('ai-search-ready.zip', await r.blob()); $('#pluginStatus').textContent = 'Downloaded. Upload it in Plugins → Add New → Upload Plugin, activate, then use Verify in the Fix pack tab.'; }
+  catch (e) { $('#pluginStatus').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+const wpCreds = () => ({ siteUrl: audit.finalUrl, username: $('#wpUser').value.trim(), appPassword: $('#wpPass').value });
+$('#wpPreview').onclick = async () => {
+  if (!pack) { $('#wpOut').textContent = 'Build the fix pack first.'; return; }
+  $('#wpOut').textContent = 'Reading current settings…'; $('#wpApproveBox').classList.add('hidden'); $('#wpApprove').checked = false; $('#wpApply').disabled = true;
+  try {
+    const p = await api('/api/wp/preview', { ...wpCreds(), config: wpConfig() });
+    if (p.blocked) { $('#wpOut').innerHTML = `<span class="err">${esc(p.blocked)}</span>`; return; }
+    $('#wpDiff').innerHTML = p.changes.length ? p.changes.map((c) => `<h3>${esc(c.setting)}</h3><div class="row"><div><label>Now</label><textarea readonly>${esc(typeof c.from === 'string' ? c.from : JSON.stringify(c.from, null, 2))}</textarea></div><div><label>After</label><textarea readonly>${esc(typeof c.to === 'string' ? c.to : JSON.stringify(c.to, null, 2))}</textarea></div></div>`).join('') : '<p class="ok">Already up to date.</p>';
+    $('#wpOut').textContent = '';
+    $('#wpApproveBox').classList.toggle('hidden', !p.changes.length);
+  } catch (e) { $('#wpOut').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$('#wpApprove').onchange = () => $('#wpApply').disabled = !$('#wpApprove').checked;
+$('#wpApply').onclick = async () => {
+  $('#wpApply').disabled = true; $('#wpOut').textContent = 'Saving and re-checking the site…';
+  try {
+    const r = await api('/api/wp/apply', { ...wpCreds(), config: wpConfig(), approved: $('#wpApprove').checked, expectedCodes: pack.expectedAfterFix });
+    const v = r.verify;
+    $('#wpOut').innerHTML = `<p class="ok">Saved.</p><p>Re-audit: <strong>${esc(v.grade)} (${v.score}/100)</strong>. Fixed: ${v.fixed.map(esc).join(', ') || 'none yet'}${v.stillFailing.length ? `<br><span class="err">Still failing: ${v.stillFailing.map(esc).join(', ')}. A caching plugin or a physical robots.txt file can hide changes: clear the cache and check again.</span>` : ''}</p>`;
+    $('#wpApproveBox').classList.add('hidden'); $('#wpPass').value = '';
+  } catch (e) { $('#wpOut').innerHTML = `<span class="err">${esc(e.message)}</span>`; $('#wpApply').disabled = false; }
+};
+</script>
+</body>
+</html>

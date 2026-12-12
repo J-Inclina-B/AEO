@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ai-search-audit
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: npm run web
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOW_WP_APPLY
+        value: "1"

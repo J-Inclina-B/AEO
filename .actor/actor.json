@@ -1,0 +1,30 @@
+{
+  "actorSpecification": 1,
+  "name": "seo-ai-readiness-audit",
+  "title": "SEO & AI Search Readiness Audit",
+  "description": "Check any website for SEO basics and AI-search readiness: blocked AI crawlers (GPTBot, ClaudeBot, PerplexityBot), llms.txt, schema.org, meta tags, mobile, speed. Returns a 0-100 score and a prioritized fix list.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "storages": {
+    "dataset": {
+      "actorSpecification": 1,
+      "views": {
+        "overview": {
+          "title": "Audit overview",
+          "transformation": { "fields": ["url", "grade", "score", "summary", "aiReadiness", "seo", "issues"] },
+          "display": {
+            "component": "table",
+            "properties": {
+              "url": { "label": "Website", "format": "link" },
+              "grade": { "label": "Grade", "format": "text" },
+              "score": { "label": "Score", "format": "number" },
+              "summary": { "label": "Summary", "format": "text" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Website check: Crates</title>
+<style>
+body{font:16px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#101828;max-width:760px;margin:32px auto;padding:0 20px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:28px 0 10px}.muted{color:#667085}
+.score{display:flex;gap:20px;align-items:center;border:1px solid #eaecf0;border-radius:12px;padding:18px 20px;margin:20px 0}
+.grade{font-size:44px;font-weight:700;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f2f4f7}
+table{width:100%;border-collapse:collapse}td{padding:8px 0;border-bottom:1px solid #f2f4f7}
+.issue{border-left:4px solid;padding:8px 14px;margin:10px 0;background:#fcfcfd}.sev{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid #eaecf0;font-size:14px}
+@media print{body{margin:0}}
+</style></head><body>
+<h1>Website check: Crates</h1>
+<div class="muted">https://crates.io/ · checked December 12, 2026</div>
+<div class="score"><div class="grade">C</div><div><strong>62/100</strong> for search and AI-assistant readiness<br>
+<span class="muted">6 things to fix, 1 of them important.</span></div></div>
+<h2>Can AI assistants find and recommend you?</h2>
+<p class="muted">More customers now ask ChatGPT, Claude or Perplexity things like "best plumber near me". These tools can only recommend businesses whose websites they can read.</p>
+<table><tr><td>ChatGPT can read your site</td><td style="text-align:right"><span style="color:#067647">✔ Yes</span></td></tr><tr><td>Claude can read your site</td><td style="text-align:right"><span style="color:#067647">✔ Yes</span></td></tr><tr><td>Perplexity can read your site</td><td style="text-align:right"><span style="color:#067647">✔ Yes</span></td></tr><tr><td>Text visible without scripts</td><td style="text-align:right"><span style="color:#b42318">✘ No</span></td></tr><tr><td>Business &quot;ID card&quot; (schema)</td><td style="text-align:right"><span style="color:#b42318">✘ No</span></td></tr><tr><td>llms.txt summary file</td><td style="text-align:right"><span style="color:#067647">✔ Yes</span></td></tr><tr><td>Sitemap</td><td style="text-align:right"><span style="color:#b42318">✘ No</span></td></tr></table>
+<h2>What to fix, most important first</h2>
+<div class="issue" style="border-color:#c4320a"><div class="sev" style="color:#c4320a">High</div>
+<div>Most of your text only appears after scripts run. AI assistants and some crawlers see an almost blank page.</div><div class="muted" style="font-size:14px">Technical detail: Only 0 words are visible without JavaScript. Most AI crawlers do not run JavaScript.</div></div><div class="issue" style="border-color:#b54708"><div class="sev" style="color:#b54708">Medium</div>
+<div>There is no short description under your link in Google, so Google guesses one.</div><div class="muted" style="font-size:14px">Technical detail: No meta description.</div></div><div class="issue" style="border-color:#b54708"><div class="sev" style="color:#b54708">Medium</div>
+<div>Your homepage has no main heading saying what you do.</div><div class="muted" style="font-size:14px">Technical detail: No H1 heading.</div></div><div class="issue" style="border-color:#b54708"><div class="sev" style="color:#b54708">Medium</div>
+<div>Your site lacks the business &quot;ID card&quot; (schema) that Google and AI assistants read to learn your name, hours, location and services.</div><div class="muted" style="font-size:14px">Technical detail: No schema.org structured data. AI assistants and Google use it to understand who you are.</div></div><div class="issue" style="border-color:#b54708"><div class="sev" style="color:#b54708">Medium</div>
+<div>There is no sitemap, the list of pages that helps Google and AI tools find everything.</div><div class="muted" style="font-size:14px">Technical detail: No sitemap.xml found and none declared in robots.txt.</div></div><div class="issue" style="border-color:#475467"><div class="sev" style="color:#475467">Low</div>
+<div>Search engines may see duplicate copies of your homepage.</div><div class="muted" style="font-size:14px">Technical detail: No canonical link.</div></div>
+
+<footer>This check looks at your homepage only and is a snapshot from the date above.</footer>
+</body></html>
